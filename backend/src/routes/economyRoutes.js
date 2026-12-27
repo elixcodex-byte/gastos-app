@@ -9,6 +9,8 @@ import {
   listMembers,
 } from '../controllers/economyController.js';
 import categoryRoutes from './categoryRoutes.js';
+import transactionRoutes from './transactionRoutes.js';
+import { getMonthlyBalance, getCategoryBreakdown } from '../controllers/transactionController.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 const router = Router();
@@ -37,5 +39,9 @@ router.post('/join', body('joinCode').trim().isLength({ min: 1 }), validate, asy
 router.get('/:economyId/members', requireEconomyMember(pool), asyncHandler(listMembers));
 
 router.use('/:economyId/categories', requireEconomyMember(pool), categoryRoutes);
+router.use('/:economyId/transactions', requireEconomyMember(pool), transactionRoutes);
+
+router.get('/:economyId/balance', requireEconomyMember(pool), asyncHandler(getMonthlyBalance));
+router.get('/:economyId/category-breakdown', requireEconomyMember(pool), asyncHandler(getCategoryBreakdown));
 
 export default router;

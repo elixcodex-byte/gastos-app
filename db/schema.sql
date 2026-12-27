@@ -65,11 +65,11 @@ CREATE TABLE transactions (
   id INT AUTO_INCREMENT PRIMARY KEY,
   economy_id INT NOT NULL,
   account_id INT NOT NULL,
-  category_id INT NOT NULL,
+  category_id INT NULL, -- obligatoria para expense/income; NULL para transfer
   created_by_user_id INT NULL,
   amount DECIMAL(10, 2) NOT NULL,
   type ENUM('expense', 'income', 'transfer') NOT NULL,
-  transfer_to_account_id INT NULL,
+  transfer_to_account_id INT NULL, -- obligatorio para transfer; NULL en los demas casos
   source VARCHAR(100) NULL,
   description VARCHAR(255) NULL,
   transaction_date DATE NOT NULL,
@@ -81,7 +81,12 @@ CREATE TABLE transactions (
   FOREIGN KEY (transfer_to_account_id) REFERENCES accounts(id),
   INDEX idx_economy_date (economy_id, transaction_date),
   INDEX idx_account_date (account_id, transaction_date),
-  INDEX idx_category (category_id)
+  INDEX idx_category (category_id),
+  CONSTRAINT chk_amount_positive CHECK (amount > 0),
+  CONSTRAINT chk_category_or_transfer CHECK (
+    (type IN ('expense', 'income') AND category_id IS NOT NULL AND transfer_to_account_id IS NULL)
+    OR (type = 'transfer' AND category_id IS NULL AND transfer_to_account_id IS NOT NULL)
+  )
 );
 
 -- Categorias por defecto sugeridas al crear una economia nueva.
