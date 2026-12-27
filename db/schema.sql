@@ -24,6 +24,7 @@ CREATE TABLE users (
 CREATE TABLE economies (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
+  join_code VARCHAR(10) NOT NULL UNIQUE, -- codigo para que otra persona se una (tipo Tricount)
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 

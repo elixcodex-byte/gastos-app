@@ -2,6 +2,7 @@ import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { body, validationResult } from 'express-validator';
 import { register, login, refresh } from '../controllers/authController.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
 const router = Router();
 
@@ -29,7 +30,7 @@ router.post(
   body('password').isLength({ min: 8 }).withMessage('La contraseña debe tener al menos 8 caracteres'),
   body('name').trim().isLength({ min: 1, max: 100 }),
   validate,
-  register
+  asyncHandler(register)
 );
 
 router.post(
@@ -38,9 +39,9 @@ router.post(
   body('email').isEmail().normalizeEmail(),
   body('password').notEmpty(),
   validate,
-  login
+  asyncHandler(login)
 );
 
-router.post('/refresh', body('refreshToken').notEmpty(), validate, refresh);
+router.post('/refresh', body('refreshToken').notEmpty(), validate, asyncHandler(refresh));
 
 export default router;

@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
 // Verifica el access token JWT y adjunta el usuario autenticado a req.user.
 // Todo lo que viene después nunca confía en un user_id enviado por el cliente:
@@ -23,7 +24,7 @@ export function requireAuth(req, res, next) {
 // Comprueba que el usuario autenticado pertenece a la economía indicada
 // en los params (:economyId). Se usa en todas las rutas de datos.
 export function requireEconomyMember(pool) {
-  return async (req, res, next) => {
+  return asyncHandler(async (req, res, next) => {
     const economyId = Number(req.params.economyId);
     if (!economyId) {
       return res.status(400).json({ error: 'economyId inválido' });
@@ -41,5 +42,5 @@ export function requireEconomyMember(pool) {
     req.economyId = economyId;
     req.economyRole = rows[0].role;
     next();
-  };
+  });
 }
